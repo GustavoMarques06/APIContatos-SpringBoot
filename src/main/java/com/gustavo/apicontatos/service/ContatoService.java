@@ -1,44 +1,71 @@
 package com.gustavo.apicontatos.service;
 
+import com.gustavo.apicontatos.dto.ContatoRequestDTO;
+import com.gustavo.apicontatos.dto.ContatoResponseDTO;
 import com.gustavo.apicontatos.entity.Contato;
 import com.gustavo.apicontatos.repository.ContatoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ContatoService {
+
     private final ContatoRepository contatoRepository;
 
-    public ContatoService(ContatoRepository contatoRepository){
+    public ContatoService(ContatoRepository contatoRepository) {
         this.contatoRepository = contatoRepository;
     }
 
-    public Contato criarContato(Contato contato){
-        contatoRepository.save(contato);
-        return contato;
+    public ContatoResponseDTO criarContato(ContatoRequestDTO dto) {
+        Contato contato = new Contato();
+        contato.setNome(dto.getNome());
+        contato.setEmail(dto.getEmail());
+        contato.setTelefone(dto.getTelefone());
+
+        Contato salvo = contatoRepository.save(contato);
+        return toResponseDTO(salvo);
     }
 
-    public List<Contato> listarContato(){
-        return contatoRepository.findAll();
+    public List<ContatoResponseDTO> listarContatos() {
+        return contatoRepository.findAll()
+                .stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
-    public Contato buscarId(long id){
-        return contatoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Contato não encontrado."));
+    public ContatoResponseDTO buscarPorId(Long id) {
+        Contato contato = contatoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Contato não encontrado"));
+
+        return toResponseDTO(contato);
     }
-    public void deletarContato(long id){
+
+    public ContatoResponseDTO atualizarContato(Long id, ContatoRequestDTO dto) {
+        Contato contato = contatoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Contato não encontrado"));
+
+        contato.setNome(dto.getNome());
+        contato.setEmail(dto.getEmail());
+        contato.setTelefone(dto.getTelefone());
+
+        Contato atualizado = contatoRepository.save(contato);
+        return toResponseDTO(atualizado);
+    }
+
+    public void deletarContato(Long id) {
+        if (!contatoRepository.existsById(id)) {
+            throw new RuntimeException("Contato não encontrado");
+        }
         contatoRepository.deleteById(id);
     }
-
-    public Contato atualizarContato(long id, Contato NovoContato){
-       Contato contatoExistente = contatoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Contato não encontrado."));
-
-       contatoExistente.setNome(NovoContato.getNome());
-       contatoExistente.setEmail(NovoContato.getEmail());
-       contatoExistente.setTelefone(NovoContato.getTelefone());
-
-       return contatoRepository.save(contatoExistente);
+    private ContatoResponseDTO toResponseDTO(Contato contato) {
+        return new ContatoResponseDTO(
+                contato.getId(),
+                contato.getNome(),
+                contato.getEmail(),
+                contato.getTelefone()
+        );
     }
 }

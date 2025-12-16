@@ -1,14 +1,18 @@
 package com.gustavo.apicontatos.controller;
 
-import com.gustavo.apicontatos.entity.Contato;
+import com.gustavo.apicontatos.dto.ContatoRequestDTO;
+import com.gustavo.apicontatos.dto.ContatoResponseDTO;
 import com.gustavo.apicontatos.service.ContatoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/contatos")
+@Tag(name = "Contatos", description = "gerenciador de contatos")
 public class ContatoController {
     private final ContatoService contatoService;
 
@@ -17,27 +21,29 @@ public class ContatoController {
     }
 
     @PostMapping
-    public Contato criarContato(@Valid @RequestBody Contato contato){
-        return contatoService.criarContato(contato);
+    public ResponseEntity<ContatoResponseDTO> criarContato(@Valid @RequestBody ContatoRequestDTO dto){
+        ContatoResponseDTO responseDTO = contatoService.criarContato(dto);
+        return ResponseEntity.status(201).body(responseDTO);
     }
 
     @GetMapping
-    public List<Contato> listarContatos(){
-        return contatoService.listarContato();
+    public ResponseEntity<List<ContatoResponseDTO>> listarContatos(){
+        return ResponseEntity.ok(contatoService.listarContatos());
     }
 
     @GetMapping("/{id}")
-    public Contato buscarPorId(@PathVariable long id){
-        return contatoService.buscarId(id);
+    public ResponseEntity<ContatoResponseDTO> buscarPorId(@PathVariable long id){
+        return ResponseEntity.ok(contatoService.buscarPorId(id));
     }
 
     @DeleteMapping("/{id}")
-    public void deletarContato(@PathVariable long id){
+    public ResponseEntity<Void> deletarContato(@PathVariable long id){
         contatoService.deletarContato(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
-    public Contato atualizarContato(@PathVariable long id,@Valid @RequestBody Contato contatoatualizado){
-        return contatoService.atualizarContato(id, contatoatualizado);
+    public ResponseEntity<ContatoResponseDTO> atualizarContato(@PathVariable Long id, @Valid @RequestBody ContatoRequestDTO dto) {
+        return ResponseEntity.ok(contatoService.atualizarContato(id, dto));
     }
 }
